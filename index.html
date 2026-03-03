@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pamisconv – Free Image Converter | PNG JPG WEBP AVIF HEIC GIF ICO TIFF SVG</title>
+  <meta name="description" content="Pamisconv is a free, fast, and private client-side image converter. Convert PNG, JPG, WEBP, GIF and more — all in your browser. No uploads. No servers. No limits." />
+  <meta name="keywords" content="image converter, online image converter, png to jpg, jpg to webp, webp converter, gif converter, video to gif, free image converter" />
+  <meta name="author" content="Pamisconv" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Pamisconv – Free Online Image Converter" />
+  <meta property="og:description" content="Convert images and video clips to GIF instantly in your browser. No uploads, no servers, no size limits." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pamisconv.com/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Pamisconv – Free Online Image Converter" />
+  <meta name="twitter:description" content="Convert PNG, JPG, WEBP, GIF, and video to GIF in your browser. 100% private." />
+
+  
+  <meta name="theme-color" content="#0a0b0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+
+  
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  
+  <div class="bg-effects">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  
+  <div id="toast-container"></div>
+
+  
+  <div id="consent-overlay">
+    <div class="consent-box">
+      <div class="consent-logo">
+        <img src="assets/logo-nav.png" alt="Pamisconv" />
+        Pamis<em>conv</em>
+      </div>
+      <h2>Before you begin — our Privacy Policy</h2>
+      <div class="consent-content">
+        <p>Welcome to <strong>Pamisconv</strong>. We believe your files are yours alone. Please read our brief privacy policy before using the service.</p>
+
+        <h3>🔒 All Processing Happens in Your Browser</h3>
+        <p>Pamisconv is a <strong>100% client-side application</strong>. Every image and video conversion is performed locally on your device using JavaScript and the HTML5 Canvas API. Your files are <strong>never uploaded</strong> to any server.</p>
+
+        <h3>📂 No File Storage</h3>
+        <ul>
+          <li>Your image files are never uploaded or stored anywhere outside your device.</li>
+          <li>Conversion results are created in your browser's memory and downloaded directly to your device.</li>
+          <li>Once you close the tab, all data is gone.</li>
+        </ul>
+
+        <h3>🍪 Cookies</h3>
+        <p>Pamisconv itself does not set functional cookies. Third-party advertising partners (Google) may set cookies on your browser. We also store a small flag in <strong>localStorage</strong> solely to remember that you have accepted this policy — no personal data is stored.</p>
+      </div>
+      <div class="consent-actions">
+        <button class="btn-accept" onclick="acceptPrivacy()">I Accept — Let me Convert!</button>
+        <p class="consent-note">By clicking Accept, you confirm you have read and agree to this Privacy Policy and that all processing occurs locally in your browser.</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="video-popup" class="hidden">
+    <div class="vp-box">
+      <div class="vp-header">
+        <h3>🎬 Video → GIF Converter</h3>
+        <button class="vp-close" onclick="closeVideoPopup()" title="Close">✕</button>
+      </div>
+      <div class="vp-body">
+
+        
+        <div class="vp-left">
+          <video id="vp-video" controls muted playsinline></video>
+          <p class="vp-filename" id="vp-filename">—</p>
+
+          <div class="vp-warning" id="vp-dur-warning">
+            ⚠️ Duration exceeds 20-second maximum. Please shorten the clip.
+          </div>
+
+          <p class="vp-range-label">Trim Clip (max 20 seconds)</p>
+          <div class="vp-time-row">
+            <label>Start</label>
+            <input type="number" class="vp-time-input" id="vp-start" value="0" min="0" step="0.1" />
+            <span style="color:var(--muted);font-size:.8rem;">sec</span>
+          </div>
+          <div class="vp-time-row">
+            <label>End</label>
+            <input type="number" class="vp-time-input" id="vp-end" value="5" min="0.1" step="0.1" />
+            <span style="color:var(--muted);font-size:.8rem;">sec</span>
+          </div>
+
+          <div class="vp-dur-display">
+            <span class="vp-dur-label">Clip duration</span>
+            <span class="vp-dur-val" id="vp-dur-val">5.0s</span>
+          </div>
+
+          <p class="vp-range-label" style="margin-top:4px;">Output Width</p>
+          <div class="vp-size-row" id="vp-size-row">
+            <button class="vp-size-btn" data-w="320">320px</button>
+            <button class="vp-size-btn active" data-w="480">480px</button>
+            <button class="vp-size-btn" data-w="640">640px</button>
+            <button class="vp-size-btn" data-w="800">800px</button>
+          </div>
+
+          <div class="vp-fps-row">
+            <label>Frame Rate</label>
+            <select class="vp-select" id="vp-fps">
+              <option value="10">10 fps — smaller file</option>
+              <option value="15" selected>15 fps — balanced</option>
+              <option value="20">20 fps — smoother</option>
+              <option value="24">24 fps — cinematic</option>
+            </select>
+          </div>
+
+          <div class="vp-progress-wrap" id="vp-progress-wrap">
+            <div class="vp-progress-bar-wrap">
+              <div class="vp-progress-fill" id="vp-progress-fill"></div>
+            </div>
+            <p class="vp-progress-label" id="vp-progress-label">Preparing frames…</p>
+          </div>
+
+          <button class="vp-convert-btn" id="vp-convert-btn" onclick="startVideoToGif()">
+            ⚡ Convert to GIF
+          </button>
+        </div>
+
+        
+        <div class="vp-right">
+          <h4>📋 Platform GIF Limits</h4>
+          <div class="platform-list" id="platform-list"></div>
+          <p class="platform-note">
+            ⚠️ Max on Pamisconv: <strong>20 seconds</strong>.<br />
+            File size depends on content, FPS, and resolution.
+            Large GIFs may be rejected by platforms even within duration limits.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo" onclick="showPage('home');return false;">
+        <img src="assets/logo-nav.png" alt="Pamisconv Logo" />
+        <span>Pamis<em>conv</em></span>
+      </a>
+      <nav class="nav-links" id="desktop-nav">
+        <a href="#" onclick="showPage('home');return false;" class="nav-active" data-page="home">Home</a>
+        <a href="#" onclick="showPage('converter');return false;" data-page="converter">Image Converter</a>
+        <a href="#" onclick="showPage('about');return false;" data-page="about">About</a>
+      </nav>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    
+    <div class="nav-mobile" id="mobile-nav">
+      <a href="#" onclick="showPage('home');mobileClose();return false;" data-page="home">Home</a>
+      <a href="#" onclick="showPage('converter');mobileClose();return false;" data-page="converter">Image Converter</a>
+      <a href="#" onclick="showPage('about');mobileClose();return false;" data-page="about">About</a>
+    </div>
+  </nav>
+
+  
+  <div id="page-home" class="page page-active">
+
+    
+    <section class="hero">
+      <div class="container">
+
+        <h1>Convert Images &amp; Videos<br /><em>Instantly</em>, For Free</h1>
+        <div class="hero-formats">
+          <span class="fmt-chip">PNG</span>
+          <span class="fmt-chip">JPG</span>
+          <span class="fmt-chip">WEBP</span>
+          <span class="fmt-chip">AVIF</span>
+          <span class="fmt-chip">GIF</span>
+          <span class="fmt-chip">BMP</span>
+          <span class="fmt-chip">TIFF</span>
+          <span class="fmt-chip">ICO</span>
+          <span class="fmt-chip">SVG</span>
+          <span class="fmt-chip">HEIC</span>
+          <span class="fmt-chip">HEIF</span>
+          <span class="fmt-chip">MP4 → GIF</span>
+          <span class="fmt-chip">WEBM → GIF</span>
+          <span class="fmt-chip">MOV → GIF</span>
+        </div>
+      </div>
+    </section>
+
+    
+    <div class="container">
+
+      
+      <div class="slot-top" id="home-slot-top">
+        <div class="slot-inner">
+          
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXX"
+               data-ad-slot="XXXXXXXX"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+        </div>
+      </div>
+
+      <div class="converter-wrapper">
+
+        
+        <div class="slot-side" id="home-slot-side">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXX"
+               data-ad-slot="XXXXXXXX"
+               data-ad-format="auto"></ins>
+        </div>
+
+        
+        <div class="converter-main" id="home-converter"></div>
+
+      </div>
+
+      
+      <div class="slot-bottom" id="home-slot-bottom">
+        <div class="slot-inner">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXX"
+               data-ad-slot="XXXXXXXX"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <section class="section">
+      <div class="container">
+        <p class="section-label">Why Pamisconv</p>
+        <h2 class="section-title">Built for Speed,<br />Privacy &amp; Simplicity</h2>
+        <p class="section-sub">No account needed. Just drop your files and convert instantly.</p>
+
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="feat-icon">🔒</div>
+            <div class="feat-title">100% Private</div>
+            <div class="feat-desc">All conversions happen inside your browser. Your files never leave your device — not even for a millisecond.</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">⚡</div>
+            <div class="feat-title">Lightning Fast</div>
+            <div class="feat-desc">No round-trip to a server. Processing happens locally using the Web APIs your browser already has built-in.</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">📦</div>
+            <div class="feat-title">Batch Convert</div>
+            <div class="feat-desc">Drop multiple images at once and convert them all to your target format in a single click.</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🎬</div>
+            <div class="feat-title">Video → GIF</div>
+            <div class="feat-desc">Upload MP4, WEBM, or MOV and trim it into an animated GIF up to 20 seconds — entirely in your browser.</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">📐</div>
+            <div class="feat-title">Quality Control</div>
+            <div class="feat-desc">Fine-tune output quality with a slider before converting, balancing file size and visual fidelity.</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">∞</div>
+            <div class="feat-title">No Size Limits</div>
+            <div class="feat-desc">We impose no artificial file-size restrictions. Your browser's memory is the only limit.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  
+  <div id="page-converter" class="page">
+    <div class="container">
+      <div style="padding:60px 0 28px;">
+        <p class="section-label">Tool</p>
+        <h1 class="section-title" style="margin-bottom:8px;">Image &amp; Video Converter</h1>
+        <p class="section-sub">Convert images or trim video clips to GIF — entirely in your browser.</p>
+      </div>
+
+      
+      <div class="slot-top" id="conv-slot-top">
+        <div class="slot-inner">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXX"
+               data-ad-slot="XXXXXXXX"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+        </div>
+      </div>
+      <div class="converter-wrapper">
+        
+        <div class="slot-side" id="conv-slot-side">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXX"
+               data-ad-slot="XXXXXXXX"
+               data-ad-format="auto"></ins>
+        </div>
+        <div class="converter-main" id="page-converter-area"></div>
+      </div>
+      
+      <div class="slot-bottom" id="conv-slot-bottom">
+        <div class="slot-inner">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXX"
+               data-ad-slot="XXXXXXXX"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="page-about" class="page">
+    <div class="container">
+      <div class="about-hero">
+        <p class="section-label">About Us</p>
+        <h1 class="section-title">We believe conversion should be <em style="font-style:italic;color:var(--accent);">instant</em> &amp; private</h1>
+        <p class="section-sub" style="max-width:100%;">
+          Pamisconv was created with one goal: to give everyone a fast, free, and genuinely private
+          image conversion tool — without accounts, subscriptions, or servers that store your data.
+        </p>
+      </div>
+
+      
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>🛡️ Privacy First</h3>
+          <p>Every conversion happens entirely within your browser using the Web Canvas API and JavaScript.
+          Your files never touch our servers — because we don't have any servers involved in the conversion process.</p>
+        </div>
+        <div class="about-card">
+          <h3>⚡ How It Works</h3>
+          <p>We use the HTML5 Canvas API and FileReader to load, render, and re-encode your images into the
+          target format entirely on your device. For Video→GIF, we sample frames directly from the video element
+          using Canvas. The result is downloaded via a temporary object URL.</p>
+        </div>
+        <div class="about-card">
+          <h3>🌐 Supported Formats</h3>
+          <p>Images: PNG, JPG/JPEG, WEBP, GIF, BMP, ICO, TIFF, SVG. Video to GIF: MP4, WEBM, MOV, AVI, MKV
+          (browser codec support may vary). Maximum GIF duration: 20 seconds.</p>
+        </div>
+      </div>
+
+      <div style="height:80px;"></div>
+    </div>
+  </div>
+
+  
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">
+            <img src="assets/logo-nav.png" alt="Pamisconv" />
+            Pamisconv
+          </div>
+          <p class="footer-desc">
+            Free, fast, and private image &amp; video conversion — directly in your browser.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 <span>Pamisconv</span>. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js"></script>
+  
+  <script src="js/app.js"></script>
+
+</body>
+</html>
