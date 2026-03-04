@@ -940,3 +940,7 @@ if (document.readyState === 'loading') {
 } else {
   initAdSlots();
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderConverter('home-converter');
+});
